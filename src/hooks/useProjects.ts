@@ -12,8 +12,12 @@ export function useProjects() {
                try {
                     const projectsRef = collection(db, 'projects');
                     const querySnapshot = await getDocs(projectsRef);
+                    const visibleDocs = querySnapshot.docs.filter((doc) => {
+                         const data = doc.data() as Partial<Project>;
+                         return data.isVisible !== false;
+                    });
                     const projectsData = await Promise.all(
-                         querySnapshot.docs.map(async (doc) => {
+                         visibleDocs.map(async (doc) => {
                               const project = { id: doc.id, ...doc.data() } as Project;
 
 
