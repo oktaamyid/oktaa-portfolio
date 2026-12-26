@@ -151,7 +151,7 @@ export function Navigation() {
                                              />
                                         </motion.button>
                                         <div className="w-px h-4 bg-zinc-600 hidden md:block"></div>
-                                        <p className="text-zinc-500 text-xs md:text-sm font-light uppercase tracking-widest text-center">oktaamyid © {new Date().getFullYear()}</p>
+                                        <p className="text-zinc-500 text-xs md:text-sm font-light uppercase tracking-widest text-center">Code by oktaamyid · {new Date().getFullYear()}</p>
                                    </div>
 
                                    {/* Portal Link (Bottom Right on Desktop, Top on Mobile) */}

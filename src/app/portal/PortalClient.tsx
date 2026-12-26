@@ -357,7 +357,7 @@ export default function PortalClient({ initialProfile, initialLinks }: PortalCli
 
                          <div className="flex flex-col items-center">
                               <p className="text-zinc-700 text-[10px] uppercase tracking-widest font-medium">
-                                   © {new Date().getFullYear()} oktaamyid
+                                   Code by oktaamyid · {new Date().getFullYear()}
                               </p>
                          </div>
                     </div>

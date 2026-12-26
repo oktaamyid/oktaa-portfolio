@@ -141,10 +141,10 @@ export function Footer() {
                                    ))}
                               </div>
 
-                              {/* Copyright Only (Simplified) */}
+                              {/* Signature */}
                               <div className="flex flex-col gap-2 text-sm font-light text-zinc-500">
                                    <p className="text-xs font-bold">
-                                        © {new Date().getFullYear()} OKTAAMYID. {t("All Rights Reserved.", "Hak Cipta Dilindungi.")}
+                                        {t("Built with code by OKTAAMYID", "Dibangun dengan kode oleh OKTAAMYID")} · {new Date().getFullYear()}
                                    </p>
                               </div>
                          </div>

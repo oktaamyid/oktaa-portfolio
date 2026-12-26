@@ -11,6 +11,12 @@ import Ripple from '@/components/ui/Ripple';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/contexts/LanguageContext';
 
+function normalizeExternalUrl(url?: string): string | null {
+     const trimmed = url?.trim();
+     if (!trimmed || trimmed === '-') return null;
+     return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
 export default function About() {
      const containerRef = useRef<HTMLDivElement>(null);
      const { language, t } = useLanguage();
@@ -55,11 +61,11 @@ export default function About() {
                                         <div className="flex gap-4">
                                              <Magnetic strength={0.2}>
                                                   <button
-                                                       onClick={() => window.open('https://www.linkedin.com/in/firtiansyahokta/', '_blank')}
+                                                       onClick={() => window.open('https://www.linkedin.com/in/firtiansyahokta/', '_blank', 'noopener,noreferrer')}
                                                        className="group/btn relative overflow-hidden cursor-pointer flex items-center gap-2 bg-black text-white px-6 py-2 rounded-full transition-all duration-300 border border-white/10"
                                                   >
                                                        <span className="relative z-10 flex items-center gap-2">
-                                                            {t("Let's Connect", "Mari Terhubung")} <ArrowUpRight className="w-4 h-4" />
+                                                            {t("Connect on LinkedIn", "Terhubung di LinkedIn")} <ArrowUpRight className="w-4 h-4" />
                                                        </span>
                                                        <Ripple color="white" className="z-20 mix-blend-difference" size={200} />
                                                   </button>
@@ -126,58 +132,92 @@ export default function About() {
 
                          {/* Experience List */}
                          <div className="flex flex-col">
-                              {experiences.map((exp) => (
-                                   <div
-                                        key={exp.id}
-                                        onMouseEnter={() => setHoveredExp(exp.id)}
-                                        onMouseLeave={() => setHoveredExp(null)}
-                                        className="group relative border-b border-white/10 py-8 md:py-12 transition-all duration-500 hover:py-12 md:hover:py-16 hover:bg-white/5 px-2 md:px-8 cursor-default"
-                                   >
-                                        <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-4 relative z-10">
-                                             <div className="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-12 flex-1">
-                                                  <span className="text-xs md:text-base font-mono text-zinc-500 group-hover:text-white transition-colors duration-300">
-                                                       {exp.year}
-                                                  </span>
-                                                  <h3 className="text-2xl md:text-5xl font-bold font-poppins text-zinc-300 group-hover:text-white transition-colors duration-300 leading-tight">
-                                                       {exp.role}
-                                                  </h3>
+                              {experiences.map((exp) => {
+                                   const expUrl = normalizeExternalUrl(exp.link);
+
+                                   return (
+                                        <div
+                                             key={exp.id}
+                                             onMouseEnter={() => setHoveredExp(exp.id)}
+                                             onMouseLeave={() => setHoveredExp(null)}
+                                             onClick={() => setHoveredExp((prev) => (prev === exp.id ? null : exp.id))}
+                                             className="group relative border-b border-white/10 py-8 md:py-12 transition-all duration-500 hover:py-12 md:hover:py-16 hover:bg-white/5 px-2 md:px-8 cursor-pointer"
+                                        >
+                                             <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-4 relative z-10">
+                                                  <div className="flex flex-col md:flex-row md:items-baseline gap-2 md:gap-12 flex-1">
+                                                       <span className="text-xs md:text-base font-mono text-zinc-500 group-hover:text-white transition-colors duration-300">
+                                                            {exp.year}
+                                                       </span>
+                                                       <h3 className="text-2xl md:text-5xl font-bold font-poppins text-zinc-300 group-hover:text-white transition-colors duration-300 leading-tight">
+                                                            {exp.role}
+                                                       </h3>
+                                                  </div>
+
+                                                  <div className="flex items-center gap-4 text-zinc-400 group-hover:text-white transition-colors duration-300">
+                                                       {expUrl ? (
+                                                            <a
+                                                                 href={expUrl}
+                                                                 target="_blank"
+                                                                 rel="noopener noreferrer"
+                                                                 onClick={(e) => e.stopPropagation()}
+                                                                 className="inline-flex items-center gap-1.5 text-lg md:text-2xl font-light hover:underline underline-offset-4"
+                                                            >
+                                                                 <span>{exp.company}</span>
+                                                                 <ArrowUpRight className="w-4 h-4 opacity-70" />
+                                                            </a>
+                                                       ) : (
+                                                            <span className="text-lg md:text-2xl font-light">{exp.company}</span>
+                                                       )}
+                                                       <Plus className={cn("w-6 h-6 transition-transform duration-500", hoveredExp === exp.id ? "rotate-45" : "rotate-0")} />
+                                                  </div>
                                              </div>
 
-                                             <div className="flex items-center gap-4 text-zinc-400 group-hover:text-white transition-colors duration-300">
-                                                  <span className="text-lg md:text-2xl font-light">{exp.company}</span>
-                                                  <Plus className={cn("w-6 h-6 transition-transform duration-500", hoveredExp === exp.id ? "rotate-45" : "rotate-0")} />
-                                             </div>
-                                        </div>
-
-                                        {/* Accordion Content */}
-                                        <AnimatePresence>
-                                             {hoveredExp === exp.id && (
-                                                  <motion.div
-                                                       initial={{ height: 0, opacity: 0, marginTop: 0 }}
-                                                       animate={{ height: "auto", opacity: 1, marginTop: 24 }}
-                                                       exit={{ height: 0, opacity: 0, marginTop: 0 }}
-                                                       className="overflow-hidden"
-                                                  >
-                                                       <div className="flex flex-col md:flex-row justify-between items-end gap-6">
-                                                            <p className="w-full text-base text-zinc-400 leading-relaxed text-left">
-                                                                 {language === 'id' ? (exp.description_id || exp.description) : exp.description}
-                                                            </p>
-                                                            <div className="w-full md:w-auto min-w-50 flex flex-wrap justify-start md:justify-end content-end gap-2">
-                                                                 {exp.techStack?.map(tech => (
-                                                                      <span key={tech} className="px-3 py-1 rounded-full border border-white/20 text-xs text-zinc-300 uppercase tracking-wider">
-                                                                           {tech}
-                                                                      </span>
-                                                                 ))}
+                                             {/* Accordion Content */}
+                                             <AnimatePresence>
+                                                  {hoveredExp === exp.id && (
+                                                       <motion.div
+                                                            initial={{ height: 0, opacity: 0, marginTop: 0 }}
+                                                            animate={{ height: "auto", opacity: 1, marginTop: 24 }}
+                                                            exit={{ height: 0, opacity: 0, marginTop: 0 }}
+                                                            className="overflow-hidden"
+                                                       >
+                                                            <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+                                                                 <div className="w-full flex flex-col gap-4">
+                                                                      <p className="text-base text-zinc-400 leading-relaxed text-left">
+                                                                           {language === 'id' ? (exp.description_id || exp.description) : exp.description}
+                                                                      </p>
+                                                                      {expUrl && (
+                                                                           <div>
+                                                                                <a
+                                                                                     href={expUrl}
+                                                                                     target="_blank"
+                                                                                     rel="noopener noreferrer"
+                                                                                     onClick={(e) => e.stopPropagation()}
+                                                                                     className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-zinc-300 hover:text-white border border-white/20 hover:border-white/50 rounded-full px-3.5 py-1.5 transition-colors"
+                                                                                >
+                                                                                     <span>{t("Visit Website", "Kunjungi Situs")}</span>
+                                                                                     <ArrowUpRight className="w-3.5 h-3.5" />
+                                                                                </a>
+                                                                           </div>
+                                                                      )}
+                                                                 </div>
+                                                                 <div className="w-full md:w-auto min-w-50 flex flex-wrap justify-start md:justify-end content-end gap-2">
+                                                                      {exp.techStack?.map(tech => (
+                                                                           <span key={tech} className="px-3 py-1 rounded-full border border-white/20 text-xs text-zinc-300 uppercase tracking-wider">
+                                                                                {tech}
+                                                                           </span>
+                                                                      ))}
+                                                                 </div>
                                                             </div>
-                                                       </div>
-                                                  </motion.div>
-                                             )}
-                                        </AnimatePresence>
+                                                       </motion.div>
+                                                  )}
+                                             </AnimatePresence>
 
-                                        {/* Background Glow on Hover */}
-                                        <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
-                                   </div>
-                              ))}
+                                             {/* Background Glow on Hover */}
+                                             <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+                                        </div>
+                                   );
+                              })}
                          </div>
 
                          {/* Education Header */}
